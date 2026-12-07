@@ -1,11 +1,47 @@
 # Histórico de versões
 
-Todas as mudanças publicadas do Dota Tools (antes Roles Assistant). A versão em uso aparece no rodapé do app (`APP_VERSION` em `index.html`).
+Todas as mudanças publicadas do Dota Tools (antes Roles Assistant). A versão em uso aparece no rodapé do app (`APP_VERSION` em `js/core/config.js`).
 
 Numeração `MAJOR.MINOR.PATCH`:
 - **PATCH** (1.0.**1**): correções e ajustes pequenos.
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
+
+## [2.41.0] - 2026-12-07
+
+### Novidades
+- **Insígnia de rank com a medalha do jogo:** no lugar do hexágono com a letra e dos pontinhos, a insígnia agora mostra a **medalha** da faixa (Herald a Divine) e, acima dela, as **estrelas** de progresso (1 a 5), desenhadas como estrelas de verdade em vez de bolinhas. Vale para os cards da Análise de Partidas e para os perfis na página Jogadores, que usam o mesmo componente. Immortal continua mostrando a posição no leaderboard (sem estrelas), porque o jogo troca o desenho de Immortal a cada temporada.
+- **Acessibilidade:** as estrelas seguem com nome no `aria-label` (“{n} de 5 estrelas”) e um `title` na insígnia com o rank completo (ex.: “Ancient 2”). Se a imagem da medalha não carregar, aparece uma letra de reserva na cor da faixa, sem quebrar o layout.
+
+**Arquivos novos:** `img/ranks/` com as sete medalhas (`herald.png` … `divine.png`).
+
+## [2.40.3] - 2026-12-07
+
+### Correções
+- **Jogador duplicado nos cards da Análise de Partidas:** quando o casamento por herói pegava a linha errada em `/matches`, o loop de posições criava um slot de fora (id negativo) para um jogador do grupo que já tinha a linha real no mesmo lado — mesmo herói, mesma posição. Como cada conta tem chave própria, o clone sobrevivia a toda mesclagem e continuava aparecendo. Agora: (1) o loop não cria o slot de fora quando o herói já está ocupado por um jogador do grupo no mesmo lado; (2) a mesclagem (`rvMerge`) descarta os clones já guardados no navegador, então o histórico local se corrige sozinho ao carregar a página. Os registros duplicados do banco (7 linhas em `review_players`) foram removidos à parte.
+
+## [2.40.2] - 2026-12-07
+
+### Novidades
+- **Ícones de posição na Análise de Partidas:** o selo de posição nos cards de cada partida e no painel “Por posição” agora mostra o ícone da função (espada = Carry, arco = Mid, escudo = Offlane, chama = Suporte 4, faíscas = Suporte 5) junto do número 1–5. Cada ícone usa a cor da posição (as mesmas `--p1`–`--p5` do restante do app) e reaproveita o mesmo componente nos dois lugares, então o encaixe é consistente em todos os cards que têm a posição.
+- **Acessibilidade:** o selo mantém o nome da posição no `title`/`aria-label` (“Pos 1 · Carry”) e o ícone fica marcado como decorativo, já que o texto continua ao lado no painel e no tooltip.
+
+## [2.40.1] - 2026-12-07
+
+### Correções
+- **Análise de Partidas:** a posição de cada jogador voltou a aparecer no retrato do herói nos cards (selo colorido com o número 1–5 no canto superior esquerdo). O dado já ficava salvo no histórico do grupo e usado para ordenar os cards e no painel “Por posição”, mas o selo deixou de ser desenhado na refatoração do frontend (v2.40.0).
+
+## [2.40.0] - 2026-12-07
+
+### Novidades
+- **Análise de Partidas mais rápida:** o Worker agora guarda se uma partida já foi analisada pelo OpenDota (`has_parsed` na tabela `review_matches`). O app não busca mais os detalhes (`/matches/{id}`) de partidas que já estão completas, reduzindo as chamadas ao OpenDota. A posição dos jogadores e os heróis continuam aparecendo normalmente — só não são baixados de novo a cada visita.
+
+### Refatorações
+- **Worker reorganizado:** o código do Worker saiu de `worker/steam-proxy.js` (arquivo único) para `worker/src/` com as rotas separadas (`routes/players.js`, `reviews.js`, `plan.js`, `duos.js` etc.), infraestrutura (`infrastructure/cors.js`, `database.js`) e bibliotecas (`lib/anthropic.js`, `dota2ai-api.js` etc.).
+- **Frontend modularizado:** `js/app.js` (monólito de 2.625 linhas) foi dividido em `js/core/` (`i18n.js`, `config.js`, `dom.js`, `model.js`, `app.js`, `router.js`) e `js/features/` (`roles.js`, `draft.js`, `match-review.js`, `players.js`, `usage.js`). A ordem de carregamento dos scripts em `index.html` continua a mesma e o app funciona sem build.
+- **CI integrada:** o deploy do Worker agora roda `npm test` (teste de paridade de rotas) e uma checagem de sintaxe antes de publicar. O Worker ganhou `worker/package.json` (name `dota-worker`, engine `node>=18`).
+- **CLAUDE.md atualizado:** agora reflete a estrutura atual do projeto, as localizações corretas de `APP_VERSION` e `SK()`, e inclui uma seção sobre o banco de dados D1.
+- **Schema visual atualizado:** `docs/schema.drawio` agora inclui a coluna `has_parsed` em `review_matches`.
 
 ## [2.39.3] - 2026-12-05
 
