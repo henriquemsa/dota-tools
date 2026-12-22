@@ -7,6 +7,28 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.46.0] - 2026-12-22
+
+### Novidades
+
+- **Portraits de estranhos voltam aos cards da lista:** jogadores de fora do grupo (“Aleatório”) aparecem de novo em **Análise de Partidas** com o **portrait do herói** que escolheram. A identidade continua anônima: nenhum nome, Steam, avatar ou perfil; sem selo de posição. Novo banco `match_strangers` guarda **só** `match_id + player_slot + hero_id + lado` — **nunca** o `account_id` do estranho (privacidade). O resultado (Vitória/Derrota) continua vindo do `radiant_win` da partida.
+- **Preenchimento dos 560 jogos anteriores:** um passe incremental (`--no-strangers` no `backfill-matches.mjs`) re-busca o detalhe das partidas já guardadas sem estranho (1 chamada `/matches/{id}` por partida, respeitando o limite do OpenDota) e grava os portraits.
+
+## [2.45.0] - 2026-12-22
+
+### Novidades
+- **Estatísticas analisadas ganham detalhe sem gastar mais o limite do OpenDota:** quando a tela **Análise de Partidas** já busca o detalhe de cada replay para conferir posição e nível médio, esse detalhe — abates, mortes, assistências, ouro e XP por minuto, last hits, denies, dano, patrimônio, visão, stuns, participação em lutas, papéis de rota e posição — passa a ser reenviado ao histórico de partidas do grupo (`/matches`). A tela mostra quantas partidas ganharam estatísticas analisadas. Não há chamada extra ao OpenDota: só reenvia o que já foi baixado, e valores que faltam entram como vazios (nunca zeram o que já está analisado, pois o Worker preserva o valor guardado via `COALESCE` e o marcador de “replay analisado” só avança via `MAX`).
+- **Análise de Partidas lê o histórico guardado (D1), não mais o OpenDota:** a lista de partidas agora vem do banco do Worker (`/matches`), que já guarda os últimos 14 dias do grupo. O OpenDota só é consultado para descobrir partidas novas ainda fora do histórico ou que ainda não foram analisadas — uma coisa por conta, só a lista. Partidas já guardadas e analisadas não são rebuscadas nem re-disparadas.
+- **Paginação: “Carregar mais”:** a tela mostra as 30 partidas mais recentes primeiro e, ao tocar no botão **Carregar mais**, busca o próximo bloco de 30 sem recarregar a lista. Respeita `prefers-reduced-motion` e usa esqueletos de carregamento (SK) enquanto busca.
+- **Nota de fidelidade:** enquanto o histórico vem do D1, os jogadores de fora do grupo (“Aleatório”) deixam de aparecer nos cards da lista (o banco guarda só contas do grupo); eles continuam dentro do relatório de cada partida e voltam à lista em uma próxima versão.
+
+## [2.44.0] - 2026-12-22
+
+### Novidades
+- **Atualizar todas as partidas na tela de Jogadores:** um botão novo no cabeçalho da tela "Jogadores" busca as partidas ranqueadas recentes de todas as contas do grupo no OpenDota e as guarda no banco do Worker (a mesma tabela de partidas do `/matches`), com tudo o que já está disponível sem baixar cada replay. Assim o histórico compartilhado passa a ser preenchido por qualquer pessoa, não só pelo processo de carga inicial. Ao lado do botão aparece quando foi a última sincronização.
+- **Atualização por jogador:** cada card de jogador ganhou um botão para atualizar as partidas só daquele jogador.
+- **Uso seguro do limite do OpenDota:** a busca usa apenas a lista de partidas de cada conta (não baixa o detalhe de cada replay), respeita o limite diário — se restarem menos de 300 chamadas no dia, ela não é executada e informa o motivo — e, se o OpenDota responder "limite atingido" no meio do caminho, a busca é interrompida com uma mensagem clara em vez de continuar a gastar o limite. Re-executar não duplica partidas.
+
 ## [2.43.0] - 2026-12-22
 
 ### Novidades
