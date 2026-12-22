@@ -15,9 +15,13 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # O teste de paridade de rotas (route-parity.mjs) compara com o monólito
+          # original em aa2917c; precisa do histórico completo para `git show`.
+          fetch-depth: 0
 
       - name: Conferir configuração
         env:
@@ -32,6 +36,14 @@ jobs:
             echo "::error::Preencha database_name e database_id do D1 em worker/wrangler.toml."
             exit 1
           fi
+
+      - name: Testar paridade das rotas
+        working-directory: worker
+        run: npm test
+
+      - name: Verificar syntax check dos módulos
+        working-directory: worker
+        run: node --check src/index.js && find src -name '*.js' -exec node --check {} \;
 
       - name: Publicar com wrangler
         uses: cloudflare/wrangler-action@v3
